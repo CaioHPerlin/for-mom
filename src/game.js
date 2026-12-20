@@ -6,9 +6,9 @@
 // ======================================================
 const CONFIG = {
   nome: 'Carmen Maria',
-  tituloFinal: 'Feliz aniversário, mãe!',
-  mensagem: 'Todo dia você mata um leão, e eu vejo cada um deles. Obrigado por nunca desistir, por cuidar de mim e dessa bicharada toda. Esse joguinho é só um jeito de dizer que você é a mulher mais forte que eu conheço.',
-  assinatura: 'Te amo. Caio',
+  tituloFinal: 'VOCÊ DOMINOU O MUNDO',
+  mensagem: '(ou parte dele)',
+  assinatura: 'Te amo eternamente, mãe!!',
 };
 
 const ROUNDS = [
