@@ -22,7 +22,7 @@ const ROUNDS = [
 
 // Ordem em que a família entra no time: um novo por rodada (rodadas 1 a 5). A 6ª é com todo mundo.
 const POWERS = [
-  {id:'caio', key:'1', nome:'Caio', acao:'Abraço do filho',  icon:'🤗', desc:'+2 corações', chega:'O Caio chegou pra ajudar!', fala:'Quando os corações estiverem acabando, chama o Caio: o abraço dele devolve 2 corações.'},
+  {id:'caio', key:'1', nome:'Caio', acao:'Abraço do filho',  icon:'🤗', desc:'+1 coração', chega:'O Caio chegou pra ajudar!', fala:'Quando os corações estiverem acabando, chama o Caio: o abraço dele devolve 1 coração.'},
   {id:'pipe', key:'2', nome:'Pipe', acao:'De guarda',        icon:'🛡️', desc:'bloqueia 1 ataque', chega:'A Pipe entrou pro time!', fala:'A Pipe fica de guarda e segura o próximo bote do leão. Use quando a barra laranja estiver enchendo.'},
   {id:'duff', key:'3', nome:'Duff', acao:'Energia laranja',  icon:'⚡', desc:'petições em dobro por 8s', chega:'O Duff entrou pro time!', fala:'Com a energia laranja do Duff, cada petição tira o dobro de vida do leão por 8 segundos.'},
   {id:'zoom', key:'4', nome:'Zoom', acao:'Olhar atento',     icon:'👀', desc:'tudo mais devagar por 8s', chega:'A Zoom entrou pro time!', fala:'A Zoom fica de olho e deixa tudo mais devagar por 8 segundos: o marcador e o leão.'},
@@ -770,7 +770,7 @@ function updateRevive(dt){
   step(3,5.0,()=>{ dramaEl.children[0].classList.remove('on'); dramaEl.children[1].classList.remove('on'); });
   if(beam.visible){ beam.material.opacity = t<6.3 ? Math.min(0.32,(t-4.6)*0.4) : Math.max(0,0.32-(t-6.3)*0.25); beam.rotation.y+=dt*0.5; if(t>7.8) beam.visible=false; }
   if(t>=4.6 && t<6.3) guto.position.lerpVectors(sky,near,easeOut((t-4.6)/1.7));
-  step(4,6.3,()=>{ S.hearts=S.maxHearts; updateHearts(); sfx.angel(); flash('gold');
+  step(4,6.3,()=>{ S.hearts=1; updateHearts(); popText("+1 ♥",headPos(mom,0.6),"good"); sfx.angel(); flash('gold');
     const c=mom.position.clone().add(v3(0,1.3,0)); burstSprites('spark',c,36,0.45,3); floatHearts(c,12); burstPetals(c,20);
     banner('Gutão te curou!','Uma vez por tentativa','',3400); });
   if(t>=6.3 && t<8.4){ guto.position.copy(near); guto.position.y+=Math.sin(t*4)*0.08; }
@@ -924,7 +924,7 @@ function updateHelpers(dt){
     if(a.type==='hug'){
       const out=0.5, hold=0.85, back=0.5, target=v3(mom.position.x-0.55,0,mom.position.z+0.2);
       if(a.t<out){ const k2=a.t/out; h.position.lerpVectors(u.home,target,easeIO(k2)); h.position.y=Math.abs(Math.sin(k2*Math.PI*3))*0.12; }
-      else if(a.t<out+hold){ h.position.copy(target); u.armL.rotation.x=-1.3; u.armR.rotation.x=-1.3; if(!a.healed){ a.healed=true; heal(2); } }
+      else if(a.t<out+hold){ h.position.copy(target); u.armL.rotation.x=-1.3; u.armR.rotation.x=-1.3; if(!a.healed){ a.healed=true; heal(1); } }
       else if(a.t<out+hold+back){ const k2=(a.t-out-hold)/back; u.armL.rotation.x=0; u.armR.rotation.x=0; h.position.lerpVectors(target,u.home,easeIO(k2)); h.position.y=Math.abs(Math.sin(k2*Math.PI*3))*0.12; }
       else { h.position.copy(u.home); u.act=null; }
     }

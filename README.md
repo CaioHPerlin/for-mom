@@ -6,7 +6,7 @@ Abra o `index.html` no navegador (funciona offline) ou acesse pelo GitHub Pages.
 
 **Controles:** ESPAÇO ou clique quando o marcador passar no vermelho. A cada rodada um membro da família entra no time (Caio, Pipe, Duff, Zoom e Ozzy, nessa ordem) e ganha a próxima tecla de 1 a 5; na primeira vez aparece um cartão explicando o que ele faz.
 
-Quando os corações acabam pela primeira vez, a tela fica cinza ("Você perdeu... ou será?") e o Gutão desce do céu pra curar a mãe, uma vez por tentativa. Se perder de novo, aparece o menu de falha e o jogo recomeça do primeiro leão, com o Gutão de plantão outra vez.
+Quando os corações acabam pela primeira vez, a tela fica cinza ("Você perdeu... ou será?") e o Gutão desce do céu e devolve 1 coração pra mãe, uma vez por tentativa. Se perder de novo, aparece o menu de falha e o jogo recomeça do primeiro leão, com o Gutão de plantão outra vez.
 
 ## Desenvolvimento
 
