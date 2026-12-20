@@ -76,6 +76,13 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
 #fMsg{margin-top:14px;font-size:18px;line-height:1.5;text-align:left}
 #fSig{margin-top:14px;font-size:20px;font-weight:bold;color:var(--deep);text-align:right}
 #final .small{margin-top:12px;font-size:13px;opacity:.75}
+#fail{background:rgba(43,18,22,.45);pointer-events:auto}
+#fail .card{max-width:470px;animation:rise .6s cubic-bezier(.2,1.2,.4,1)}
+#fail h1{font-size:clamp(28px,4.6vw,44px)}
+#fail .stamp{display:inline-block;transform:rotate(-6deg);border:4px solid var(--red);color:var(--red);font-weight:900;font-size:26px;letter-spacing:4px;padding:2px 14px;border-radius:8px;margin-bottom:12px;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+#failMsg{margin-top:12px;font-size:16px;line-height:1.5}
+#fail .small{margin-top:10px;font-size:13px;opacity:.75}
+@keyframes stamp{from{transform:rotate(-6deg) scale(2.2);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
 @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 
 @media (max-width:760px),(max-aspect-ratio:1/1),(max-height:520px){
@@ -130,7 +137,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
       <p id="howTap">Aperte <kbd>ESPAÇO</kbd> ou clique quando o marcador passar no <b style="color:#c8102e">vermelho</b> pra protocolar a petição. No centro é <b>DEFERIDO</b>.</p>
       <p>A barra laranja em cima do leão mostra quando ele vai atacar. Um DEFERIDO na hora do bote cancela o ataque.</p>
       <p id="howFam">A família ajuda: aperte <kbd>1</kbd> a <kbd>5</kbd> ou clique nos cartões.</p>
-      <p>Se os corações acabarem, o Guto ajuda uma vez no jogo todo. Depois disso, a rodada recomeça.</p>
+      <p>Se os corações acabarem, o Guto ajuda uma vez no jogo todo. Depois disso, o jogo recomeça do primeiro leão.</p>
     </div>
     <button class="btn" id="startBtn">Começar ❤</button>
   </div>
@@ -144,6 +151,17 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
     <p id="fSig"></p>
     <p class="small">Seis leões vencidos.</p>
     <button class="btn" id="again">Jogar de novo</button>
+  </div>
+</div>
+
+<div id="fail" class="screen hidden">
+  <div class="card">
+    <div class="stamp">INDEFERIDO</div>
+    <h1>Esse leão ganhou hoje</h1>
+    <p class="sub" id="failInfo"></p>
+    <p id="failMsg">Mas advogada boa não desiste: cabe recurso. O processo volta pra primeira rodada, com os corações cheios e o Guto de plantão de novo.</p>
+    <button class="btn" id="retryBtn">Recorrer do início ⚖</button>
+    <p class="small">ou aperte <kbd>ESPAÇO</kbd></p>
   </div>
 </div>
 
@@ -819,8 +837,17 @@ function hitMom(L){
 
 function retryRound(){
   S.phase='lost'; S.canThrow=false; showTiming(false); flash('hurt');
-  banner('Vamos recorrer','A rodada recomeça','',2400);
-  later(2600,()=>startRound(S.round));
+  lions.forEach(L=>{ if(L.state==='tell'){ L.state='idle'; L.ex.visible=false; L.g.scale.set(1,1,1); } });
+  $('failInfo').innerHTML=`Caiu na rodada ${S.round+1} de ${ROUNDS.length}: <b>${ROUNDS[S.round].nome}</b>`;
+  later(900,()=>{ if(S.phase==='lost'){ S.phase='failmenu'; $('fail').classList.remove('hidden'); } });
+}
+function restartFromStart(){
+  if(S.phase!=='failmenu') return;
+  $('fail').classList.add('hidden');
+  S.phase='starting'; S.gutoUsed=false; S.throws=0; flight=null; chinelo.visible=false;
+  guto.position.copy(gutoHome);
+  clearLions(); banner('Recurso aceito','Tudo de novo, desde o primeiro leão','',2200);
+  later(2400,()=>startRound(0));
 }
 function startRevive(){
   S.gutoUsed=true; S.phase='revive'; S.reviveT=0; S.reviveDone=false; S.canThrow=false; showTiming(false);
@@ -1045,13 +1072,14 @@ function update(dt){
 //  Entrada
 // ======================================================
 addEventListener('keydown',e=>{
-  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(S.phase==='title') start(); else throwChinelo(); }
+  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(S.phase==='title') start(); else if(S.phase==='failmenu') restartFromStart(); else throwChinelo(); }
   const n='12345'.indexOf(e.key); if(n>=0) usePower(POWERS[n].id);
 });
 renderer.domElement.addEventListener('pointerdown',()=>{ audio(); throwChinelo(); });
 timingEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); throwChinelo(); });
 $('startBtn').addEventListener('click',start);
 $('again').addEventListener('click',()=>location.reload());
+$('retryBtn').addEventListener('click',restartFromStart);
 $('mute').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; if(master) master.gain.value=muted?0:0.5; });
 const fsBtn=$('fs'), de=document.documentElement;
 const reqFS=de.requestFullscreen||de.webkitRequestFullscreen, exitFS=document.exitFullscreen||document.webkitExitFullscreen;
@@ -1068,7 +1096,7 @@ function onResize(){ camera.aspect=innerWidth/innerHeight; camera.fov=camera.asp
 addEventListener('resize',onResize); onResize();
 
 const clock=new THREE.Clock();
-window.__game={S, step:(dt)=>{ time+=dt; update(dt); renderer.render(scene,camera); }, start, usePower, throwChinelo, roundCleared, startFinal, set paused(v){ paused=v; }};
+window.__game={S, retryRound, restartFromStart, step:(dt)=>{ time+=dt; update(dt); renderer.render(scene,camera); }, start, usePower, throwChinelo, roundCleared, startFinal, set paused(v){ paused=v; }};
 let paused=false;
 (function loop(){ requestAnimationFrame(loop); const dt=Math.min(clock.getDelta(),0.05); if(paused) return; time+=dt; update(dt); renderer.render(scene,camera); })();
 })();

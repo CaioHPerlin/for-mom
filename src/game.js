@@ -663,8 +663,17 @@ function hitMom(L){
 
 function retryRound(){
   S.phase='lost'; S.canThrow=false; showTiming(false); flash('hurt');
-  banner('Vamos recorrer','A rodada recomeça','',2400);
-  later(2600,()=>startRound(S.round));
+  lions.forEach(L=>{ if(L.state==='tell'){ L.state='idle'; L.ex.visible=false; L.g.scale.set(1,1,1); } });
+  $('failInfo').innerHTML=`Caiu na rodada ${S.round+1} de ${ROUNDS.length}: <b>${ROUNDS[S.round].nome}</b>`;
+  later(900,()=>{ if(S.phase==='lost'){ S.phase='failmenu'; $('fail').classList.remove('hidden'); } });
+}
+function restartFromStart(){
+  if(S.phase!=='failmenu') return;
+  $('fail').classList.add('hidden');
+  S.phase='starting'; S.gutoUsed=false; S.throws=0; flight=null; chinelo.visible=false;
+  guto.position.copy(gutoHome);
+  clearLions(); banner('Recurso aceito','Tudo de novo, desde o primeiro leão','',2200);
+  later(2400,()=>startRound(0));
 }
 function startRevive(){
   S.gutoUsed=true; S.phase='revive'; S.reviveT=0; S.reviveDone=false; S.canThrow=false; showTiming(false);
@@ -889,13 +898,14 @@ function update(dt){
 //  Entrada
 // ======================================================
 addEventListener('keydown',e=>{
-  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(S.phase==='title') start(); else throwChinelo(); }
+  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(S.phase==='title') start(); else if(S.phase==='failmenu') restartFromStart(); else throwChinelo(); }
   const n='12345'.indexOf(e.key); if(n>=0) usePower(POWERS[n].id);
 });
 renderer.domElement.addEventListener('pointerdown',()=>{ audio(); throwChinelo(); });
 timingEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); throwChinelo(); });
 $('startBtn').addEventListener('click',start);
 $('again').addEventListener('click',()=>location.reload());
+$('retryBtn').addEventListener('click',restartFromStart);
 $('mute').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; if(master) master.gain.value=muted?0:0.5; });
 const fsBtn=$('fs'), de=document.documentElement;
 const reqFS=de.requestFullscreen||de.webkitRequestFullscreen, exitFS=document.exitFullscreen||document.webkitExitFullscreen;
@@ -912,7 +922,7 @@ function onResize(){ camera.aspect=innerWidth/innerHeight; camera.fov=camera.asp
 addEventListener('resize',onResize); onResize();
 
 const clock=new THREE.Clock();
-window.__game={S, step:(dt)=>{ time+=dt; update(dt); renderer.render(scene,camera); }, start, usePower, throwChinelo, roundCleared, startFinal, set paused(v){ paused=v; }};
+window.__game={S, retryRound, restartFromStart, step:(dt)=>{ time+=dt; update(dt); renderer.render(scene,camera); }, start, usePower, throwChinelo, roundCleared, startFinal, set paused(v){ paused=v; }};
 let paused=false;
 (function loop(){ requestAnimationFrame(loop); const dt=Math.min(clock.getDelta(),0.05); if(paused) return; time+=dt; update(dt); renderer.render(scene,camera); })();
 })();
