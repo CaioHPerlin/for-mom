@@ -78,7 +78,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
 #final .small{margin-top:12px;font-size:13px;opacity:.75}
 @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 
-@media (max-width:760px),(max-aspect-ratio:1/1){
+@media (max-width:760px),(max-aspect-ratio:1/1),(max-height:520px){
   #hearts{top:10px;left:10px;font-size:22px;padding:4px 10px;border-radius:14px}
   #hearts .who{font-size:14px}
   #mute{top:10px;right:10px;width:40px;height:40px;font-size:18px}
@@ -92,6 +92,11 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
   .pw{width:auto;padding:6px 8px;margin:0;gap:4px;border-radius:12px} .pw .tx{display:none} .pw .k{width:18px;height:18px;font-size:11px} .pw .ic{font-size:22px}
   #timing{bottom:18px;width:calc(100% - 28px)} #hint{font-size:13px}
   #banner{top:30%}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  #boss{left:50%;right:auto;width:min(360px,40vw);transform:translateX(-50%);top:8px}
+  #powers{left:8px;right:auto;top:56px;bottom:auto;display:block} #powerList{flex-direction:column;gap:6px} #timing{bottom:10px;width:min(460px,60vw)} #hint{display:none}
+  #buffs{bottom:120px}
   .pop{font-size:18px} .pop.perfect{font-size:24px}
   #final{justify-content:center;align-items:flex-end;padding:0 0 14px} #final .card{padding:16px 18px} #fMsg{font-size:15px} #final h1{font-size:30px}
   .card{padding:20px 18px} .how{font-size:13.5px} .btn{font-size:19px;padding:10px 32px}
