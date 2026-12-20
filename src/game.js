@@ -12,13 +12,13 @@ const CONFIG = {
 };
 
 const ROUNDS = [
-  {nome:'Segunda-feira Brava', fim:'Segunda-feira vencida', hp:90,  interval:3.6, tell:0.95, dmg:1, lions:[{acc:'monday', mane:0x6e4a7e}]},
-  {nome:'Fatura',              fim:'Fatura paga',           hp:110, interval:3.4, tell:0.9,  dmg:1, lions:[{acc:'bill', mane:0x3f8a4a}]},
-  {nome:'Casa pra Cuidar',     fim:'Casa em ordem',         event:'coturno', hp:125, interval:3.2, tell:0.85, dmg:1, lions:[{acc:'house', mane:0xb5652a}]},
-  {nome:'Escritório',          fim:'Expediente encerrado',  hp:140, interval:3.0, tell:0.8,  dmg:1, lions:[{acc:'office', mane:0x6e5a48}]},
-  {nome:'Fernanda & Fran',     fim:'Fernanda e Fran vencidas', hp:170, interval:4.0, tell:0.85, dmg:1, lions:[{acc:'fernanda', mane:0xe0a040, label:'Fernanda'},{acc:'fran', mane:0x3a2418, label:'Fran'}]},
-  {nome:'Stênio',              fim:'Stênio vencido',        hp:220, interval:3.4, tell:1.0,  dmg:2, lions:[{acc:'stenio', mane:0x8a4020, fat:true, scale:1.3}]},
-  {nome:'O Leão',              fim:'O Leão foi domado',     hp:260, interval:3.3, tell:1.0,  dmg:2, lions:[{acc:'rei', mane:0x8a3a10, bigMane:true, scale:1.2}]},
+  {nome:'Segunda-feira Brava', fim:'Segunda-feira vencida', hp:135,  interval:3.6, tell:0.95, dmg:1, lions:[{acc:'monday', mane:0x6e4a7e}]},
+  {nome:'Fatura',              fim:'Fatura paga',           hp:165, interval:3.4, tell:0.9,  dmg:1, lions:[{acc:'bill', mane:0x3f8a4a}]},
+  {nome:'Casa pra Cuidar',     fim:'Casa em ordem',         event:'coturno', hp:190, interval:3.2, tell:0.85, dmg:1, lions:[{acc:'house', mane:0xb5652a}]},
+  {nome:'Escritório',          fim:'Expediente encerrado',  hp:210, interval:3.0, tell:0.8,  dmg:1, lions:[{acc:'office', mane:0x6e5a48}]},
+  {nome:'Fernanda & Fran',     fim:'Fernanda e Fran vencidas', hp:255, interval:4.0, tell:0.85, dmg:1, lions:[{acc:'fernanda', mane:0xe0a040, label:'Fernanda'},{acc:'fran', mane:0x3a2418, label:'Fran'}]},
+  {nome:'Stênio',              fim:'Stênio vencido',        hp:330, interval:3.4, tell:1.0,  dmg:2, lions:[{acc:'stenio', mane:0x8a4020, fat:true, scale:1.3}]},
+  {nome:'O Leão',              fim:'O Leão foi domado',     hp:390, interval:3.3, tell:1.0,  dmg:2, lions:[{acc:'rei', mane:0x8a3a10, bigMane:true, scale:1.2}]},
 ];
 
 // Ordem em que a família entra no time: a rodada 1 é só ela, depois chega um por rodada (rodadas 2 a 6). O chefão final é com todo mundo.
