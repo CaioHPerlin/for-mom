@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um Leão por Dia · Feliz aniversário, mãe!</title>
+<meta name="claude:search" content="Joguinho 3D de aniversário em rodadas, no estilo fofo de bonecos de cabeça grande. Uma advogada de vestido vermelho enfrenta leões com nomes das batalhas do dia a dia, lançando petições no tempo certo, com ajuda de gatos, uma cachorrinha e o filho. Termina numa tela de parabéns com pétalas de rosa.">
+<style>
+:root{--red:#c8102e;--deep:#7a0a1c;--cream:#fff6ee;--gold:#f0c050;--rose:#ff6b86}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#f6b5c0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#3a0b14;user-select:none;-webkit-user-select:none}
+#stage canvas{display:block}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.card{pointer-events:auto;background:rgba(255,246,238,.94);border:3px solid var(--red);border-radius:26px;box-shadow:0 18px 50px rgba(122,10,28,.35);padding:28px 34px;text-align:center;max-width:560px;width:calc(100% - 32px)}
+.card h1{font-size:clamp(34px,6vw,56px);color:var(--red);line-height:1;letter-spacing:.5px;text-shadow:0 3px 0 #ffd0d8}
+.card .sub{margin-top:8px;font-size:18px;color:var(--deep)}
+.card .sub b{color:var(--red)}
+.roses{color:var(--red);font-size:22px;letter-spacing:10px;margin-bottom:6px}
+.how{margin:18px auto 0;text-align:left;font-size:15px;line-height:1.45;max-width:440px}
+.how p{margin:6px 0}
+kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bottom-width:4px;border-radius:7px;padding:0 7px;font-family:inherit;font-weight:bold;font-size:13px}
+.btn{margin-top:20px;font:inherit;font-weight:bold;font-size:22px;color:#fff;background:var(--red);border:0;border-radius:40px;padding:12px 40px;cursor:pointer;box-shadow:0 6px 0 var(--deep);transition:transform .1s}
+.btn:hover{transform:translateY(-2px)} .btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--deep)}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#hearts{position:absolute;top:16px;left:18px;background:rgba(255,246,238,.9);border:2px solid var(--red);border-radius:18px;padding:6px 14px;font-size:30px;line-height:1}
+#hearts .who{font-size:16px;font-weight:bold;color:var(--deep);margin-right:8px;vertical-align:middle}
+#hearts .h{color:#d9c3c7;margin:0 1px} #hearts .h.on{color:#e8173f;text-shadow:0 2px 0 #8e0a20}
+#buffs{position:absolute;top:66px;left:20px;font-weight:bold;font-size:17px;color:var(--deep);text-shadow:0 1px 0 #fff}
+#boss{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(440px,46vw);text-align:center;background:rgba(255,246,238,.9);border:2px solid var(--red);border-radius:18px;padding:6px 14px 6px}
+#bossName{font-weight:bold;font-size:21px;color:var(--red)}
+#boss .bar{height:18px;background:rgba(255,255,255,.75);border:2px solid var(--deep);border-radius:12px;overflow:hidden;margin-top:4px}
+#bossHp{height:100%;width:100%;background:linear-gradient(90deg,#e8173f,#ff7a5a);transition:width .25s}
+#roundTag{margin-top:3px;font-size:13px;font-weight:bold;color:var(--deep)}
+#powers{position:absolute;left:16px;top:50%;transform:translateY(-45%);pointer-events:auto}
+#powers .ttl{font-size:12px;max-width:180px;font-weight:bold;color:var(--deep);margin:0 0 6px 4px;text-shadow:0 1px 0 #fff}
+.pw{display:flex;align-items:center;gap:7px;width:178px;margin-bottom:7px;padding:5px 8px;background:rgba(255,246,238,.93);border:2px solid var(--red);border-radius:14px;font:inherit;color:var(--deep);cursor:pointer;text-align:left;transition:transform .1s,opacity .2s}
+.pw:hover{transform:translateX(4px)}
+.pw .k{width:22px;height:22px;border-radius:6px;background:var(--red);color:#fff;font-weight:bold;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.pw .ic{font-size:24px;flex:none}
+.pw .tx{display:flex;flex-direction:column;line-height:1.1}
+.pw b{font-size:14px} .pw small{font-size:11.5px} .pw em{display:none}
+.pw.used{opacity:.38;filter:grayscale(1);cursor:default;transform:none}
+#timing{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:min(520px,80vw);text-align:center;pointer-events:auto;cursor:pointer;transition:opacity .3s}
+#timing.off{opacity:0;pointer-events:none}
+#track{position:relative;height:34px;border-radius:20px;background:#ecdcd9;border:3px solid var(--deep);overflow:hidden;box-shadow:0 4px 0 rgba(122,10,28,.35)}
+.zone{position:absolute;top:0;bottom:0}
+.zone.good{left:31%;width:38%;background:#ffb3c1}
+.zone.perfect{left:43.5%;width:13%;background:var(--red)}
+#marker{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#fff;border:2px solid #2a0a10;border-radius:4px;box-shadow:0 0 8px #fff}
+#marker.wait{opacity:.35}
+#hint{margin-top:7px;font-weight:bold;font-size:15px;color:var(--deep);text-shadow:0 1px 0 #fff}
+
+#banner{position:fixed;left:50%;top:22%;transform:translate(-50%,-30px) scale(.9);opacity:0;text-align:center;pointer-events:none;transition:all .35s cubic-bezier(.2,1.4,.4,1);width:90%}
+#banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#banner .b1{font-size:clamp(30px,5vw,54px);font-weight:900;color:#fff;text-shadow:0 4px 0 var(--deep),0 0 18px rgba(122,10,28,.6)}
+#banner .b2{font-size:clamp(22px,3.4vw,36px);font-weight:bold;color:var(--red);background:var(--cream);display:inline-block;padding:4px 20px;border-radius:30px;margin-top:8px;border:3px solid var(--red)}
+#banner .b3{font-size:18px;color:var(--deep);margin-top:10px;font-weight:bold;text-shadow:0 1px 0 #fff}
+
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:22px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 var(--deep),0 0 6px var(--deep);animation:pop 1.4s ease-out forwards}
+.pop.perfect{font-size:32px;color:#ffe26a} .pop.good{color:#fff} .pop.weak{font-size:18px;opacity:.9}
+.pop.bad{color:#ffd0d6;font-size:26px} .pop.power{color:#fff3b0;font-size:22px}
+@keyframes pop{0%{transform:translate(-50%,-30%) scale(.6);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}30%{transform:translate(-50%,-55%) scale(1)}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0}
+#flash.hurt{background:radial-gradient(ellipse at center,transparent 45%,rgba(220,0,40,.55));animation:fl .5s ease-out}
+#flash.gold{background:radial-gradient(ellipse at center,rgba(255,240,170,.5),rgba(255,200,80,.25));animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#mute{position:fixed;right:14px;top:14px;font-size:22px;background:rgba(255,246,238,.85);border:2px solid var(--red);border-radius:50%;width:44px;height:44px;cursor:pointer}
+
+#final{justify-content:flex-end;padding-right:4vw}
+#final .card{max-width:440px;animation:rise .8s cubic-bezier(.2,1.2,.4,1)}
+#final h1{font-size:clamp(32px,4.4vw,48px)}
+#fMsg{margin-top:14px;font-size:18px;line-height:1.5;text-align:left}
+#fSig{margin-top:14px;font-size:20px;font-weight:bold;color:var(--red);text-align:right}
+#final .small{margin-top:12px;font-size:13px;opacity:.75}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .pw{width:auto;padding:5px 8px} .pw .tx{display:none}
+  #powers{top:auto;bottom:110px;transform:none}
+  #final{justify-content:center;align-items:flex-end;padding:0 0 16px} #final .card{padding:18px 20px} #fMsg{font-size:15px}
+  .how{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="hud" class="hidden">
+  <div id="hearts"></div>
+  <div id="buffs"></div>
+  <div id="boss"><div id="bossName"></div><div class="bar"><div id="bossHp"></div></div><div id="roundTag"></div></div>
+  <div id="powers"><div class="ttl">A família ajuda (uma vez por rodada)</div><div id="powerList"></div></div>
+  <div id="timing" class="off"><div id="track"><div class="zone good"></div><div class="zone perfect"></div><div id="marker"></div></div><div id="hint">ESPAÇO ou clique no vermelho pra protocolar a petição</div></div>
+</div>
+
+<div id="banner"></div>
+<div id="fx"></div>
+<div id="flash"></div>
+<button id="mute" title="Som">🔊</button>
+
+<div id="title" class="screen">
+  <div class="card">
+    <div class="roses">❀ ❀ ❀</div>
+    <h1>Um Leão por Dia</h1>
+    <div class="sub">Estrelando <b id="titleName"></b></div>
+    <div class="how">
+      <p>Seis leões vão aparecer. Cada um é uma batalha de verdade, e a doutora vence todos com petição.</p>
+      <p>Aperte <kbd>ESPAÇO</kbd> ou clique quando o marcador passar no <b style="color:#c8102e">vermelho</b> pra protocolar a petição. No centro é <b>DEFERIDO</b>.</p>
+      <p>A família ajuda: aperte <kbd>1</kbd> a <kbd>5</kbd> ou clique nos cartões.</p>
+      <p>E se os corações acabarem, um anjinho cuida de você.</p>
+    </div>
+    <button class="btn" id="startBtn">Começar ❤</button>
+  </div>
+</div>
+
+<div id="final" class="screen hidden">
+  <div class="card">
+    <div class="roses">❀ ❀ ❀</div>
+    <h1 id="fTitle"></h1>
+    <p id="fMsg"></p>
+    <p id="fSig"></p>
+    <p class="small">Seis leões vencidos hoje. Todos os pedidos deferidos.</p>
+    <button class="btn" id="again">Jogar de novo</button>
+  </div>
+</div>
+
+<script>/*THREE*/</script>
+<script>/*GAME*/</script>
+</body>
+</html>
