@@ -206,6 +206,8 @@ function buildCaio(){
   sph(head,beard,0,-0.19,0.165,0.05,0.035,0.04);
   sph(head,beard,0,-0.085,0.222,0.05,0.01,0.012);
   const m=add(head,new THREE.TorusGeometry(0.035,0.01,6,12,Math.PI),T(0xb5645a),0,-0.12,0.212); m.rotation.z=Math.PI;
+  const hc=add(head,new THREE.SphereGeometry(0.262,22,14,0,Math.PI*2,0,Math.PI*0.5),hairC,0,0.02,-0.01); hc.rotation.x=-0.25;
+  sph(head,hairC,0,-0.02,-0.07,0.255,0.25,0.22);
   seed=42;
   for(let i=0;i<130;i++){
     const th=rnd()*Math.PI*2, zz=rnd()*2-1, r=Math.sqrt(1-zz*zz);
@@ -262,35 +264,34 @@ function buildCat(o){
 
 function buildDog(){
   const g=new THREE.Group();
-  const bk=T(0x17120f), tan=T(0xc8874a), white=T(0xf1e9dc), pink=T(0xe8828c), brown=T(0x2a170c);
-  blob(g,0.36);
-  sph(g,bk,0,0.33,-0.04,0.25,0.33,0.25);
-  sph(g,white,0,0.36,0.14,0.12,0.2,0.1); sph(g,tan,0,0.5,0.15,0.1,0.07,0.08);
+  const bk=T(0x1c1612), tan=T(0xd09456), white=T(0xf4ede2), pink=T(0xef8a96), brown=T(0x24140a), mouthM=T(0x5a2a2a);
+  blob(g,0.3);
+  sph(g,bk,0,0.32,-0.04,0.19,0.29,0.2);
+  sph(g,white,0,0.38,0.11,0.1,0.17,0.09); sph(g,tan,0,0.52,0.1,0.08,0.05,0.07);
   for(const s of [-1,1]){
-    sph(g,bk,s*0.15,0.15,-0.03,0.13,0.14,0.18);
-    add(g,cap(0.05,0.22),bk,s*0.08,0.16,0.13);
-    sph(g,tan,s*0.08,0.035,0.18,0.06,0.04,0.07);
+    sph(g,bk,s*0.12,0.13,-0.05,0.1,0.11,0.15);
+    add(g,cap(0.042,0.24),bk,s*0.07,0.17,0.09);
+    sph(g,tan,s*0.07,0.03,0.13,0.05,0.035,0.06);
   }
-  add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0,0.15,-0.25),v3(0,0.25,-0.42),v3(0.05,0.45,-0.45),v3(0.1,0.55,-0.35)]),16,0.055,8),bk);
-  sph(g,tan,0.1,0.56,-0.34,0.06,0.08,0.06);
-  const head=new THREE.Group(); head.position.set(0,0.76,0.05); g.add(head);
-  sph(head,bk,0,0,0,0.2,0.19,0.19);
-  sph(head,bk,0,-0.07,0.15,0.085,0.07,0.11);
+  add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0,0.12,-0.22),v3(0,0.2,-0.38),v3(0.05,0.38,-0.42),v3(0.1,0.5,-0.33)]),16,0.045,8),bk);
+  sph(g,tan,0.1,0.51,-0.32,0.05,0.07,0.05);
+  const head=new THREE.Group(); head.position.set(0,0.7,0.04); g.add(head);
+  sph(head,bk,0,0.01,0,0.17,0.16,0.16);
+  sph(head,tan,0,-0.06,0.12,0.085,0.06,0.09);
   for(const s of [-1,1]){
-    sph(head,tan,s*0.055,-0.09,0.17,0.05,0.04,0.06);
-    const eg=new THREE.Group(); eg.position.set(s*0.075,0.035,0.158); head.add(eg);
-    sph(eg,brown,0,0,0,0.033,0.037,0.025); sph(eg,white,0.01,0.012,0.02,0.009);
-    sph(head,tan,s*0.075,0.095,0.163,0.025,0.016,0.012);
+    const eg=new THREE.Group(); eg.position.set(s*0.065,0.03,0.135); head.add(eg);
+    sph(eg,brown,0,0,0,0.04,0.045,0.026); sph(eg,white,0.014,0.016,0.022,0.013); sph(eg,white,-0.01,-0.012,0.023,0.006);
+    sph(head,tan,s*0.068,0.095,0.138,0.026,0.017,0.012);
   }
-  sph(head,T(0x050505),0,-0.04,0.26,0.035,0.028,0.025);
-  sph(head,pink,0,-0.13,0.21,0.03,0.012,0.03);
+  sph(head,T(0x0a0a0a),0,-0.035,0.21,0.03,0.022,0.02);
+  const sm=add(head,new THREE.TorusGeometry(0.03,0.008,6,12,Math.PI),mouthM,0,-0.085,0.195); sm.rotation.z=Math.PI;
+  sph(head,pink,0,-0.115,0.19,0.022,0.014,0.02);
   const ears=[];
   for(const s of [-1,1]){
-    const ep=new THREE.Group(); ep.position.set(s*0.17,0.06,-0.01); head.add(ep);
-    sph(ep,bk,0,-0.13,0,0.075,0.2,0.11); sph(ep,bk,s*0.02,-0.28,0,0.07,0.07,0.09);
-    ep.rotation.z=s*0.15; ears.push(ep);
+    const ep=new THREE.Group(); ep.position.set(s*0.15,0.06,-0.01); head.add(ep);
+    sph(ep,bk,0,-0.11,0,0.06,0.15,0.09); sph(ep,bk,s*0.015,-0.23,0,0.055,0.055,0.075);
+    ep.rotation.z=s*0.12; ears.push(ep);
   }
-  head.scale.setScalar(1.2);
   g.userData={head, ears, act:null};
   return g;
 }
@@ -298,11 +299,23 @@ function buildDog(){
 function buildGuto(){
   const g=buildCat({body:0x121212, chest:true, bib:true, blaze:true, muzzle:true, paws:true, eyes:0xb9c27a, halfStache:true});
   const halo=add(g,new THREE.TorusGeometry(0.17,0.025,8,28),T(0xffd84a,{emissive:0xffb000,emissiveIntensity:0.7}),0,1.1,0.02); halo.rotation.x=Math.PI/2-0.2;
-  const wingMat=T(0xffffff,{side:THREE.DoubleSide, emissive:0x3a3a3a});
-  const sh=new THREE.Shape(); sh.moveTo(0,0); sh.bezierCurveTo(0.15,0.3,0.45,0.42,0.62,0.3); sh.bezierCurveTo(0.55,0.22,0.5,0.15,0.56,0.08);
-  sh.bezierCurveTo(0.45,0.06,0.4,0,0.44,-0.08); sh.bezierCurveTo(0.3,-0.06,0.2,-0.1,0.25,-0.18); sh.bezierCurveTo(0.12,-0.14,0.05,-0.08,0,0);
-  const wg=new THREE.ShapeGeometry(sh), wings=[];
-  for(const s of [-1,1]){ const p=new THREE.Group(); p.position.set(s*0.1,0.42,-0.18); g.add(p); const w=new THREE.Mesh(wg,wingMat); w.scale.set(s,1,1); p.add(w); wings.push(p); }
+  const wingMat=T(0xffffff,{side:THREE.DoubleSide, emissive:0x3a3a3a}), wingMat2=T(0xe9ecff,{side:THREE.DoubleSide, emissive:0x2a2a3a});
+  function wingShape(sc){
+    const P=[[0.6,0.32],[0.55,0.15],[0.46,0.02],[0.35,-0.09],[0.22,-0.16],[0.08,-0.15]].map(p=>[p[0]*sc,p[1]*sc]);
+    const sh=new THREE.Shape(); sh.moveTo(0,0.06*sc);
+    sh.bezierCurveTo(0.12*sc,0.4*sc,0.42*sc,0.48*sc,P[0][0],P[0][1]);
+    for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy);
+      sh.quadraticCurveTo((a[0]+b[0])/2-dy/L*0.07*sc,(a[1]+b[1])/2+dx/L*0.07*sc,b[0],b[1]); }
+    sh.quadraticCurveTo(0.0,-0.1*sc,0,0.06*sc);
+    return new THREE.ShapeGeometry(sh,12);
+  }
+  const wg=wingShape(1), wg2=wingShape(0.68), wings=[];
+  for(const s of [-1,1]){
+    const p=new THREE.Group(); p.position.set(s*0.1,0.45,-0.18); g.add(p);
+    const w=new THREE.Mesh(wg,wingMat); w.scale.set(s,1,1); p.add(w);
+    const w2=new THREE.Mesh(wg2,wingMat2); w2.scale.set(s,1,1); w2.position.set(s*0.02,0.06,0.01); p.add(w2);
+    wings.push(p);
+  }
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow, depthWrite:false, transparent:true})); glow.scale.set(1.9,1.9,1); glow.position.set(0,0.5,-0.3); g.add(glow);
   g.children[0].visible=false; // sem sombra no céu
   g.userData.wings=wings; g.userData.halo=halo;
@@ -447,8 +460,8 @@ const caio=buildCaio(); caio.position.set(-4.1,0,-0.8); caio.rotation.y=0.6; sce
 const duff=buildCat({bodyMat:T(0xffffff,{map:stripeTex}), chest:true, muzzle:true, paws:true, eyes:0xb8a040, size:1.0}); duff.position.set(-2.5,0,2.3); duff.rotation.y=0.5; scene.add(duff);
 const zoom=buildCat({body:0x141414, eyes:0xff8a1a, size:0.93}); zoom.position.set(-1.1,0,2.1); zoom.rotation.y=0.3; scene.add(zoom);
 const ozzy=buildCat({body:0x121212, eyes:0x8fd14f, eyeScale:1.6, spots:true, size:1.4}); ozzy.position.set(-1.1,0,-0.9); ozzy.rotation.y=0.6; scene.add(ozzy);
-const pipe=buildDog(); pipe.scale.setScalar(1.55); pipe.position.set(-3.6,0,1.5); pipe.rotation.y=0.4; scene.add(pipe);
-const guto=buildGuto(); guto.position.set(-0.2,3.4,-2.0); scene.add(guto);
+const pipe=buildDog(); pipe.scale.setScalar(1.6); pipe.position.set(-3.6,0,1.5); pipe.rotation.y=0.4; scene.add(pipe);
+const guto=buildGuto(); guto.position.set(-0.2,2.75,-1.6); scene.add(guto);
 const chinelo=buildChinelo(); scene.add(chinelo);
 const bubble=new THREE.Mesh(new THREE.SphereGeometry(1.25,28,18),new THREE.MeshBasicMaterial({color:0xff7aa0, transparent:true, opacity:0.22, depthWrite:false}));
 bubble.visible=false; scene.add(bubble);
@@ -581,12 +594,12 @@ function makeLion(o,home,R){
 
 function start(){
   if(S.phase!=='title') return;
-  audio(); $('title').classList.add('hidden'); hudEl.classList.remove('hidden');
+  audio(); S.gutoUsed=false; $('title').classList.add('hidden'); hudEl.classList.remove('hidden');
   camMode='fight'; S.phase='starting'; later(900,()=>startRound(0));
 }
 
 function startRound(i){
-  S.round=i; const R=ROUNDS[i]; S.gutoUsed=false; S.eventDone=false; clearPrints(); caio.userData.act=null; caio.position.copy(caio.userData.home); caio.rotation.y=0.6;
+  S.round=i; const R=ROUNDS[i]; S.eventDone=false; clearPrints(); caio.userData.act=null; caio.position.copy(caio.userData.home); caio.rotation.y=0.6;
   S.phase='intro'; S.canThrow=false; S.hearts=S.maxHearts; S.used={}; S.buffs={duff:0,zoom:0,ozzy:0,shield:false}; bubble.visible=false;
   S.hp=S.maxHp=R.hp; clearLions(); showTiming(false);
   const homes = R.lions.length===2 ? [v3(1.4,0,1.1), v3(2.9,0,-0.5)] : [v3(2.1,0,0.3)];
@@ -655,7 +668,7 @@ function retryRound(){
 }
 function startRevive(){
   S.gutoUsed=true; S.phase='revive'; S.reviveT=0; S.reviveDone=false; S.canThrow=false; showTiming(false);
-  banner('O Guto veio ajudar','Corações de volta, só uma vez por rodada','',2800);
+  banner('O Guto veio ajudar','Corações de volta, só uma vez no jogo','',2800);
   lions.forEach(L=>{ if(L.state==='tell'){ L.state='idle'; L.ex.visible=false; L.g.scale.set(1,1,1); } });
 }
 function updateRevive(dt){
@@ -819,7 +832,7 @@ function updateHelpers(dt){
 
 function updateGuto(dt){
   const u=guto.userData;
-  u.wings.forEach((w,i)=>{ const s=i?1:-1; w.rotation.y=s*(-0.5+Math.sin(time*8)*0.45); });
+  u.wings.forEach((w,i)=>{ const s=i?1:-1; w.rotation.y=s*(-0.35+Math.sin(time*5)*0.3); });
   u.halo.rotation.z+=dt;
   if(S.phase!=='revive' && !moves.length) guto.position.y=gutoHome.y+Math.sin(time*1.5)*0.15;
 }
