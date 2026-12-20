@@ -229,8 +229,8 @@ function buildCaio(){
   const stub=add(head,new THREE.SphereGeometry(1,32,12,Math.PI*0.1,Math.PI*0.8,Math.PI*0.56,Math.PI*0.36),
     new THREE.MeshToonMaterial({map:stubbleTex, transparent:true, depthWrite:false, gradientMap:gradSoft}),0,0,0.002);
   stub.scale.set(0.2535,0.2485,0.2385);
-  // sorriso discreto
-  const m=add(head,new THREE.TorusGeometry(0.034,0.0075,6,12,Math.PI*0.62),T(0xbf7468),0,-0.118,0.214); m.rotation.z=Math.PI*1.19;
+  // sorriso no mesmo estilo e altura do da mae, em preto
+  const m=add(head,new THREE.TorusGeometry(0.04,0.012,8,16,Math.PI),T(0x1a1210),0,-0.085,0.217); m.rotation.z=Math.PI; m.rotation.x=-0.2;
   // piercing na sobrancelha direita dele (barbell: bolinha em cima e embaixo)
   sph(head,pierc,-0.138,0.078,0.198,0.014); sph(head,pierc,-0.146,0.036,0.198,0.014);
   // cabelo: calota mais pra tras e linha da testa irregular feita de cachos, sem borda reta
