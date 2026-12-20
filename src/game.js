@@ -884,6 +884,17 @@ timingEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); throwChinelo()
 $('startBtn').addEventListener('click',start);
 $('again').addEventListener('click',()=>location.reload());
 $('mute').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; if(master) master.gain.value=muted?0:0.5; });
+const fsBtn=$('fs'), de=document.documentElement;
+const reqFS=de.requestFullscreen||de.webkitRequestFullscreen, exitFS=document.exitFullscreen||document.webkitExitFullscreen;
+if(!reqFS) fsBtn.style.display='none';
+fsBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+fsBtn.addEventListener('click',async e=>{
+  e.stopPropagation();
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){ try{ screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock(); }catch(_){} await exitFS.call(document); }
+    else { await reqFS.call(de); try{ await screen.orientation.lock('landscape'); }catch(_){} }
+  }catch(_){}
+});
 function onResize(){ camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1.3?Math.min(100,2*Math.atan(Math.tan(24.5*Math.PI/180)/camera.aspect)*180/Math.PI):45; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); }
 addEventListener('resize',onResize); onResize();
 

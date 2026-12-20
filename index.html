@@ -67,6 +67,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
 #flash.hurt{background:radial-gradient(ellipse at center,transparent 45%,rgba(220,0,40,.55));animation:fl .5s ease-out}
 #flash.gold{background:radial-gradient(ellipse at center,rgba(255,240,170,.5),rgba(255,200,80,.25));animation:fl .7s ease-out}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
+#fs{position:fixed;right:66px;top:14px;font-size:22px;background:rgba(255,246,238,.85);border:2px solid var(--red);border-radius:50%;width:44px;height:44px;cursor:pointer;color:var(--deep);line-height:1}
 #mute{position:fixed;right:14px;top:14px;font-size:22px;background:rgba(255,246,238,.85);border:2px solid var(--red);border-radius:50%;width:44px;height:44px;cursor:pointer}
 
 #final{justify-content:flex-end;padding-right:4vw}
@@ -81,6 +82,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
   #hearts{top:10px;left:10px;font-size:22px;padding:4px 10px;border-radius:14px}
   #hearts .who{font-size:14px}
   #mute{top:10px;right:10px;width:40px;height:40px;font-size:18px}
+  #fs{top:10px;right:56px;width:40px;height:40px;font-size:18px}
   #buffs{top:auto;bottom:178px;left:0;right:0;text-align:center;font-size:15px}
   #boss{top:58px;left:10px;right:10px;width:auto;transform:none;padding:5px 12px}
   #bossName{font-size:17px}
@@ -111,6 +113,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
 <div id="fx"></div>
 <div id="flash"></div>
 <button id="mute" title="Som">🔊</button>
+<button id="fs" title="Tela cheia">⛶</button>
 
 <div id="title" class="screen">
   <div class="card">
@@ -1032,6 +1035,17 @@ timingEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); throwChinelo()
 $('startBtn').addEventListener('click',start);
 $('again').addEventListener('click',()=>location.reload());
 $('mute').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; if(master) master.gain.value=muted?0:0.5; });
+const fsBtn=$('fs'), de=document.documentElement;
+const reqFS=de.requestFullscreen||de.webkitRequestFullscreen, exitFS=document.exitFullscreen||document.webkitExitFullscreen;
+if(!reqFS) fsBtn.style.display='none';
+fsBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+fsBtn.addEventListener('click',async e=>{
+  e.stopPropagation();
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){ try{ screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock(); }catch(_){} await exitFS.call(document); }
+    else { await reqFS.call(de); try{ await screen.orientation.lock('landscape'); }catch(_){} }
+  }catch(_){}
+});
 function onResize(){ camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1.3?Math.min(100,2*Math.atan(Math.tan(24.5*Math.PI/180)/camera.aspect)*180/Math.PI):45; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); }
 addEventListener('resize',onResize); onResize();
 
