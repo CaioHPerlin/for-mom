@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Um Leão por Dia · Feliz aniversário, mãe!</title>
 <meta name="claude:search" content="Joguinho 3D de aniversário em rodadas, no estilo fofo de bonecos de cabeça grande. Uma advogada de vestido vermelho enfrenta leões com nomes das batalhas do dia a dia, lançando petições no tempo certo, com ajuda de gatos, uma cachorrinha e o filho. Termina numa tela de parabéns com pétalas de rosa.">
 <style>
-:root{--red:#c8102e;--deep:#2b1216;--cream:#fff6ee;--gold:#f0c050;--rose:#ff6b86}
+:root{color-scheme:only light;--red:#c8102e;--deep:#2b1216;--cream:#fff6ee;--gold:#f0c050;--rose:#ff6b86}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#f6b5c0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#3a0b14;user-select:none;-webkit-user-select:none}
 #stage canvas{display:block}
@@ -32,7 +33,8 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
 #bossName{font-weight:bold;font-size:20px;color:var(--deep)}
 #boss .bar{height:18px;background:rgba(255,255,255,.75);border:2px solid var(--deep);border-radius:12px;overflow:hidden;margin-top:4px}
 #bossHp{height:100%;width:100%;background:linear-gradient(90deg,#e8173f,#ff7a5a);transition:width .25s}
-#roundTag{margin-top:3px;font-size:13px;font-weight:bold;color:var(--deep)}
+#boss{display:none!important}
+#hearts .rd{display:block;font-size:12px;font-weight:bold;color:var(--deep);margin-top:2px;letter-spacing:.3px}
 #powers{position:absolute;left:16px;top:50%;transform:translateY(-45%);pointer-events:auto}
 #powers .ttl{font-size:12px;max-width:180px;font-weight:bold;color:var(--deep);margin:0 0 6px 4px;text-shadow:0 1px 0 #fff}
 .pw{display:flex;align-items:center;gap:7px;width:178px;margin-bottom:7px;padding:5px 8px;background:rgba(255,246,238,.93);border:2px solid var(--red);border-radius:14px;font:inherit;color:var(--deep);cursor:pointer;text-align:left;transition:transform .1s,opacity .2s}
@@ -50,9 +52,14 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
 .zone.perfect{left:43.5%;width:13%;background:var(--red)}
 #marker{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#fff;border:2px solid #2a0a10;border-radius:4px;box-shadow:0 0 8px #fff}
 #marker.wait{opacity:.35}
+#cd{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(135deg,rgba(43,18,22,.78) 0 10px,rgba(43,18,22,.6) 10px 20px);pointer-events:none}
+#cdTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.5px;pointer-events:none}
+#timing.cool #track{border-color:#7a6a6c;filter:saturate(.35)}
+#timing.cool #marker{opacity:0}
+#timing.cool #hint{color:#7a4a52}
 #hint{margin-top:7px;font-weight:bold;font-size:15px;color:var(--deep);text-shadow:0 1px 0 #fff}
 
-#banner{display:flex;flex-direction:column;align-items:center;position:fixed;left:50%;top:22%;transform:translate(-50%,-30px) scale(.9);opacity:0;text-align:center;pointer-events:none;transition:all .35s cubic-bezier(.2,1.4,.4,1);width:90%}
+#banner{display:flex;flex-direction:column;align-items:center;position:fixed;left:50%;top:auto;bottom:118px;transform:translate(-50%,-30px) scale(.9);opacity:0;text-align:center;pointer-events:none;transition:all .35s cubic-bezier(.2,1.4,.4,1);width:90%}
 #banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #banner .b1{display:inline-block;font-size:clamp(26px,5vw,48px);font-weight:900;color:#fff;background:rgba(43,18,22,.88);padding:6px 24px;border-radius:18px}
 #banner .b2{font-size:clamp(20px,3.2vw,32px);font-weight:bold;color:var(--deep);background:var(--cream);display:inline-block;padding:4px 20px;border-radius:30px;margin-top:8px;border:3px solid var(--red)}
@@ -98,7 +105,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
   #powerList{display:flex;gap:8px}
   .pw{width:auto;padding:6px 8px;margin:0;gap:4px;border-radius:12px} .pw .tx{display:none} .pw .k{width:18px;height:18px;font-size:11px} .pw .ic{font-size:22px}
   #timing{bottom:18px;width:calc(100% - 28px)} #hint{font-size:13px}
-  #banner{top:30%}
+  #banner{bottom:205px}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
   #boss{left:50%;right:auto;width:min(360px,40vw);transform:translateX(-50%);top:8px}
@@ -118,7 +125,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
   <div id="buffs"></div>
   <div id="boss"><div id="bossName"></div><div class="bar"><div id="bossHp"></div></div><div id="roundTag"></div></div>
   <div id="powers"><div class="ttl">A família ajuda (uma vez por rodada)</div><div id="powerList"></div></div>
-  <div id="timing" class="off"><div id="track"><div class="zone good"></div><div class="zone perfect"></div><div id="marker"></div></div><div id="hint">ESPAÇO ou clique no vermelho pra protocolar a petição</div></div>
+  <div id="timing" class="off"><div id="track"><div class="zone good"></div><div class="zone perfect"></div><div id="marker"></div><div id="cd"></div><div id="cdTxt"></div></div><div id="hint">ESPAÇO ou clique no vermelho pra protocolar a petição</div></div>
 </div>
 
 <div id="banner"></div>
@@ -135,7 +142,8 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--deep);border-bot
     <div class="how">
       <p>Seis leões, um por rodada. Você tem 3 corações.</p>
       <p id="howTap">Aperte <kbd>ESPAÇO</kbd> ou clique quando o marcador passar no <b style="color:#c8102e">vermelho</b> pra protocolar a petição. No centro é <b>DEFERIDO</b>.</p>
-      <p>A barra laranja em cima do leão mostra quando ele vai atacar. Um DEFERIDO na hora do bote cancela o ataque.</p>
+      <p>Em cima do leão, a barra vermelha é a vida dele e a laranja mostra quando ele vai atacar. Um DEFERIDO na hora do bote cancela o ataque.</p>
+      <p>Depois de cada petição tem uma pausa pra recarregar. Errar o tempo deixa a pausa mais longa.</p>
       <p id="howFam">A família ajuda: aperte <kbd>1</kbd> a <kbd>5</kbd> ou clique nos cartões.</p>
       <p>Se os corações acabarem, o Guto ajuda uma vez no jogo todo. Depois disso, o jogo recomeça do primeiro leão.</p>
     </div>
