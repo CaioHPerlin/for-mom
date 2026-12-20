@@ -1,0 +1,16 @@
+{
+  "name": "um-leao-por-dia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && vite preview --outDir dist"
+  },
+  "dependencies": {
+    "three": "0.149.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
