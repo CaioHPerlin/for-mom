@@ -85,6 +85,18 @@ const chestTex = canvasTex(1024,192,(c,w,h)=>{ c.fillStyle=SKIN; c.fillRect(0,0,
   c.fillStyle='#c8102e'; c.beginPath(); c.moveTo(0,h+2); for(let x=0;x<=w;x+=8) c.lineTo(x,cut(x/w)); c.lineTo(w,h+2); c.closePath(); c.fill();
   c.strokeStyle='#96091f'; c.lineWidth=12; c.beginPath(); for(let x=0;x<=w;x+=8) c.lineTo(x,cut(x/w)); c.stroke();
 });
+const stubbleTex = canvasTex(512,256,(c,w,h)=>{
+  c.clearRect(0,0,w,h);
+  const alpha=(x,y)=>{ const v=y/h, u=x/w; const top=Math.min(1,Math.max(0,(v-0.08)/0.35)); const side=Math.min(1,Math.min(u,1-u)/0.18); return top*side; };
+  const img=c.getImageData(0,0,w,h), d=img.data;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=(y*w+x)*4, a=alpha(x,y); d[i]=74; d[i+1]=52; d[i+2]=42; d[i+3]=Math.round(a*48); }
+  c.putImageData(img,0,0);
+  let sd=9; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+  c.lineCap='round'; c.lineWidth=1.6;
+  for(let k=0;k<5200;k++){ const x=r()*w, y=r()*h, a=alpha(x,y); if(r()>a) continue;
+    c.strokeStyle=`rgba(52,34,26,${0.25+r()*0.25})`; const an=Math.PI/2+(r()-0.5)*0.8, L=2+r()*3;
+    c.beginPath(); c.moveTo(x,y); c.lineTo(x+Math.cos(an)*L,y+Math.sin(an)*L); c.stroke(); }
+});
 const armTex = canvasTex(256,256,(c,w,h)=>{ c.fillStyle=SKIN; c.fillRect(0,0,w,h);
   drawVine(c,[40,0,90,60,40,120,80,200]); drawLeaf(c,70,90,40,0.6); drawRose(c,110,140,36);
   drawLeaf(c,150,60,34,-0.8); drawRose(c,170,80,24,'#d8344e'); drawVine(c,[150,120,190,160,170,210,200,256]); drawRose(c,60,210,22,'#b30d29');
@@ -189,7 +201,7 @@ function buildMom(){
 
 function buildCaio(){
   const g=new THREE.Group();
-  const skin=T(0xf0c6a6), shirt=T(0x1d1d24), jeans=T(0x33415e), hairC=T(0x241812), stubble=T(0xd3a98d), beard=T(0xb08468),
+  const skin=T(0xf0c6a6), shirt=T(0x1d1d24), jeans=T(0x33415e), hairC=T(0x241812), 
         dark=T(0x2e1c12), white=T(0xffffff), silver=T(0xd9dbe3,{emissive:0x202020}), pierc=T(0xf2f4fa,{emissive:0x6a6a70}), shoe=T(0x2b2b2b);
   blob(g,0.5);
   for(const s of [-1,1]){ add(g,cap(0.1,0.14),jeans,s*0.13,0.24,0); sph(g,shoe,s*0.13,0.06,0.05,0.12,0.075,0.17); add(g,new THREE.CylinderGeometry(0.105,0.11,0.17,12),shoe,s*0.13,0.14,0); const lace=add(g,BOX,T(0x555555),s*0.13,0.16,0.1); lace.scale.set(0.06,0.12,0.02); }
@@ -213,22 +225,34 @@ function buildCaio(){
     const br=add(head,BOX,hairC,s*0.088,0.08,0.213); br.scale.set(0.08,0.018,0.018); br.rotation.z=-s*0.08;
     sph(head,T(0xf0a8a0),s*0.15,-0.05,0.18,0.045,0.026,0.02);
   }
-  sph(head,beard,0,-0.2,0.15,0.055,0.04,0.045);
-  for(const s of [-1,1]){ const mu=sph(head,beard,s*0.028,-0.088,0.226,0.03,0.009,0.01); mu.rotation.z=s*0.25; }
-  const m=add(head,new THREE.TorusGeometry(0.035,0.01,6,12,Math.PI),T(0xb5645a),0,-0.125,0.212); m.rotation.z=Math.PI;
+  // barba por fazer: casca fina na parte de baixo do rosto, com sombra suave e risquinhos (sem faixa marcada)
+  const stub=add(head,new THREE.SphereGeometry(1,32,12,Math.PI*0.1,Math.PI*0.8,Math.PI*0.56,Math.PI*0.36),
+    new THREE.MeshToonMaterial({map:stubbleTex, transparent:true, depthWrite:false, gradientMap:gradSoft}),0,0,0.002);
+  stub.scale.set(0.2535,0.2485,0.2385);
+  // sorriso discreto
+  const m=add(head,new THREE.TorusGeometry(0.034,0.0075,6,12,Math.PI*0.62),T(0xbf7468),0,-0.118,0.214); m.rotation.z=Math.PI*1.19;
   // piercing na sobrancelha direita dele (barbell: bolinha em cima e embaixo)
   sph(head,pierc,-0.138,0.078,0.198,0.014); sph(head,pierc,-0.146,0.036,0.198,0.014);
-  const hc=add(head,new THREE.SphereGeometry(0.262,22,14,0,Math.PI*2,0,Math.PI*0.5),hairC,0,0.02,-0.01); hc.rotation.x=-0.25;
-  sph(head,hairC,0,-0.02,-0.07,0.255,0.25,0.22);
+  // cabelo: calota mais pra tras e linha da testa irregular feita de cachos, sem borda reta
+  const hc=add(head,new THREE.SphereGeometry(0.262,22,14,0,Math.PI*2,0,Math.PI*0.5),hairC,0,0.03,-0.02); hc.rotation.x=-0.5;
+  sph(head,hairC,0,-0.04,-0.08,0.26,0.27,0.22);
+  seed=7;
+  for(let i=0;i<15;i++){
+    const a=-1.25+i*(2.5/14), jit=(rnd()-0.5)*0.035;
+    const y=0.15+Math.cos(a*1.1)*0.045-Math.abs(a)*0.03+jit, r=0.27;
+    const s=0.052+rnd()*0.026;
+    sph(head,hairC,Math.sin(a)*r,y,Math.cos(a)*r*0.86-0.01,s,s*0.95,s);
+  }
   seed=42;
-  for(let i=0;i<130;i++){
+  for(let i=0;i<170;i++){
     const th=rnd()*Math.PI*2, zz=rnd()*2-1, r=Math.sqrt(1-zz*zz);
     const v=v3(r*Math.cos(th), zz, r*Math.sin(th));
-    if(v.y<-0.8) continue;
-    if(v.z>0.3 && v.y<0.45 && Math.abs(v.x)<0.78) continue;
-    if(v.y<-0.3 && v.z>0.1) continue;
-    const R=0.26+rnd()*0.07, s=0.055+rnd()*0.03;
-    sph(head,hairC,v.x*R,v.y*R+0.02,v.z*R,s,s,s);
+    if(v.y<-0.95) continue;
+    if(v.z>0.25 && v.y<0.55 && Math.abs(v.x)<0.8) continue; // rosto livre
+    if(v.y<-0.15 && v.z>-0.05 && Math.abs(v.x)<0.85) continue; // nada na bochecha/queixo
+    const R=0.27+rnd()*0.08, s=0.055+rnd()*0.035;
+    const drop = v.y<0.1 ? 0.06 : 0; // cachos de baixo descem mais: cabelo mais longo
+    sph(head,hairC,v.x*R*1.04,v.y*R+0.02-drop,v.z*R,s,s*1.1,s);
   }
   g.userData={head, armL:arms[0], armR:arms[1], act:null};
   return g;
