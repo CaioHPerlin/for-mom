@@ -20,12 +20,13 @@ const ROUNDS = [
   {nome:'Stênio',              fim:'Stênio vencido',        hp:220, interval:3.4, tell:1.0,  dmg:2, lions:[{acc:'stenio', mane:0x8a4020, fat:true, scale:1.3}]},
 ];
 
+// Ordem em que a família entra no time: um novo por rodada (rodadas 1 a 5). A 6ª é com todo mundo.
 const POWERS = [
-  {id:'caio', key:'1', nome:'Caio', acao:'Abraço do filho',  icon:'🤗', desc:'+2 corações'},
-  {id:'duff', key:'2', nome:'Duff', acao:'Energia laranja',  icon:'⚡', desc:'petições em dobro por 8s'},
-  {id:'zoom', key:'3', nome:'Zoom', acao:'Olhar atento',     icon:'👀', desc:'tudo mais devagar por 8s'},
-  {id:'ozzy', key:'4', nome:'Ozzy', acao:'Olhão arregalado', icon:'😳', desc:'leão paralisado por 4s'},
-  {id:'pipe', key:'5', nome:'Pipe', acao:'De guarda',        icon:'🛡️', desc:'bloqueia 1 ataque'},
+  {id:'caio', key:'1', nome:'Caio', acao:'Abraço do filho',  icon:'🤗', desc:'+2 corações', chega:'O Caio chegou pra ajudar!', fala:'Quando os corações estiverem acabando, chama o Caio: o abraço dele devolve 2 corações.'},
+  {id:'pipe', key:'2', nome:'Pipe', acao:'De guarda',        icon:'🛡️', desc:'bloqueia 1 ataque', chega:'A Pipe entrou pro time!', fala:'A Pipe fica de guarda e segura o próximo bote do leão. Use quando a barra laranja estiver enchendo.'},
+  {id:'duff', key:'3', nome:'Duff', acao:'Energia laranja',  icon:'⚡', desc:'petições em dobro por 8s', chega:'O Duff entrou pro time!', fala:'Com a energia laranja do Duff, cada petição tira o dobro de vida do leão por 8 segundos.'},
+  {id:'zoom', key:'4', nome:'Zoom', acao:'Olhar atento',     icon:'👀', desc:'tudo mais devagar por 8s', chega:'A Zoom entrou pro time!', fala:'A Zoom fica de olho e deixa tudo mais devagar por 8 segundos: o marcador e o leão.'},
+  {id:'ozzy', key:'5', nome:'Ozzy', acao:'Olhão arregalado', icon:'😳', desc:'leão paralisado por 4s', chega:'O Ozzy entrou pro time!', fala:'O olhão arregalado do Ozzy assusta o leão: ele fica paralisado por 4 segundos e cancela o bote.'},
 ];
 
 const DMG = {perfect:28, good:15, weak:5};
@@ -506,7 +507,8 @@ const chinelo=buildChinelo(); scene.add(chinelo);
 const bubble=new THREE.Mesh(new THREE.SphereGeometry(1.25,28,18),new THREE.MeshBasicMaterial({color:0xff7aa0, transparent:true, opacity:0.22, depthWrite:false}));
 bubble.visible=false; scene.add(bubble);
 const helpers={caio, duff, zoom, ozzy, pipe};
-for(const k in helpers){ const h=helpers[k]; h.userData.home=h.position.clone(); }
+for(const k in helpers){ const h=helpers[k]; h.userData.home=h.position.clone(); h.userData.homeRY=h.rotation.y; h.visible=false; }
+guto.visible=false; // o Gutão só aparece quando ela perder (ou na festa final)
 const gutoHome=guto.position.clone();
 
 // ======================================================
@@ -569,6 +571,8 @@ const sfx={
   bark(){ tone(520,0.08,'square',0.1,0,300); tone(560,0.08,'square',0.1,0.15,320); },
   win(){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f,0.24,'triangle',0.2,i*0.1)); },
   angel(){ [784,988,1175,1568].forEach((f,i)=>tone(f,0.6,'sine',0.14,i*0.12)); },
+  sad(){ [392,349.2,311.1,261.6].forEach((f,i)=>{ tone(f,0.9,'triangle',0.13,i*0.5); tone(f/2,0.9,'sine',0.06,i*0.5); }); },
+  hope(){ [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,0.9,'sine',0.1,i*0.16)); noise(1.2,0.05,4000); },
   birthday(){
     const N={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
     const seq=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
@@ -585,16 +589,17 @@ const hudEl=$('hud'), heartsEl=$('hearts'), buffsEl=$('buffs'), bossName=$('boss
       powersEl=$('powerList'), timingEl=$('timing'), markerEl=$('marker'), bannerEl=$('banner'), fxEl=$('fx'), flashEl=$('flash'), cdEl=$('cd'), cdTxtEl=$('cdTxt'), hintEl=$('hint');
 let hintTxt='';
 POWERS.forEach(p=>{
-  const b=document.createElement('button'); b.className='pw'; b.dataset.id=p.id; b.title=p.desc;
+  const b=document.createElement('button'); b.className='pw hidden'; b.dataset.id=p.id; b.title=p.desc;
   b.innerHTML=`<span class="k">${p.key}</span><span class="ic">${p.icon}</span><span class="tx"><b>${p.nome}</b><small>${p.acao}</small><em>${p.desc}</em></span>`;
   b.addEventListener('pointerdown',e=>{ e.stopPropagation(); usePower(p.id); });
   powersEl.appendChild(b);
 });
 $('titleName').textContent=CONFIG.nome;
-if(matchMedia('(pointer:coarse)').matches){
+const coarse=matchMedia('(pointer:coarse)').matches;
+if(coarse){
   $('hint').textContent='Toque no vermelho pra protocolar a petição';
   $('howTap').innerHTML='Toque na tela quando o marcador passar no <b style="color:#a00d27">vermelho</b> pra protocolar a petição. No centro é <b>DEFERIDO</b>.';
-  $('howFam').textContent='A família ajuda: toque nos botões de baixo, cada um uma vez por rodada.';
+  $('howFam').textContent='A cada rodada alguém da família entra no time. Toque no botão dele embaixo, uma vez por rodada.';
 }
 hintTxt=hintEl.textContent; $('fTitle').textContent=CONFIG.tituloFinal; $('fMsg').textContent=CONFIG.mensagem; $('fSig').textContent=CONFIG.assinatura;
 
@@ -611,7 +616,7 @@ function banner(t,sub,quip,ms){
 function flash(kind){ flashEl.className=''; void flashEl.offsetWidth; flashEl.className=kind; }
 function updateHearts(){ heartsEl.innerHTML=`<span class="who">Mãe</span>`+Array.from({length:S.maxHearts},(_,i)=>`<span class="h ${i<S.hearts?'on':''}">♥</span>`).join('')+(S.phase==='title'?'':`<span class="rd">Rodada ${S.round+1} de ${ROUNDS.length}</span>`); }
 function updateBoss(){ bossName.textContent=ROUNDS[S.round].nome; bossHp.style.width=(100*S.hp/S.maxHp)+'%'; }
-function updatePowers(){ powersEl.querySelectorAll('.pw').forEach(b=>b.classList.toggle('used',!!S.used[b.dataset.id])); }
+function updatePowers(){ powersEl.querySelectorAll('.pw').forEach(b=>{ const id=b.dataset.id; b.classList.toggle('used',!!S.used[id]); b.classList.toggle('hidden',!S.unlocked[id]); b.classList.toggle('novo',!!S.unlocked[id] && !S.tried[id] && !S.used[id]); }); }
 function showTiming(on){ timingEl.classList.toggle('off',!on); if(!on){ S.wasCool=undefined; timingEl.classList.remove('cool'); hintEl.textContent=hintTxt; } }
 function headPos(obj,dy){ return obj.userData.head.getWorldPosition(new THREE.Vector3()).add(v3(0,dy||0.4,0)); }
 
@@ -619,7 +624,7 @@ function headPos(obj,dy){ return obj.userData.head.getWorldPosition(new THREE.Ve
 //  Estado do jogo
 // ======================================================
 const S={ phase:'title', round:0, hearts:3, maxHearts:3, gutoUsed:false, hp:1, maxHp:1, marker:0, mdir:1, canThrow:false, throwCD:0, cdMax:1, throws:0,
-          buffs:{duff:0,zoom:0,ozzy:0,shield:false}, used:{}, reviveT:0, reviveDone:false, shake:0 };
+          buffs:{duff:0,zoom:0,ozzy:0,shield:false}, used:{}, unlocked:{}, met:{}, tried:{}, gutoSeen:false, reviveT:0, reviveDone:false, shake:0 };
 const CD={perfect:1.1, good:1.6, weak:2.4};
 let lions=[], flight=null, moves=[], finalReady=false, sparkT=0, time=0;
 
@@ -647,8 +652,31 @@ function startRound(i){
   const homes = R.lions.length===2 ? [v3(1.4,0,1.1), v3(2.9,0,-0.5)] : [v3(2.1,0,0.3)];
   R.lions.forEach((o,k)=>{ const L=makeLion(Object.assign({label:o.label||R.nome},o),homes[k],R); L.timer=L.cur=R.interval*(k===0?1:1.6); lions.push(L); });
   updateHearts(); updatePowers(); updateBoss(); roundTag.textContent=`Rodada ${i+1} de ${ROUNDS.length}`;
-  banner(`Rodada ${i+1}`, R.nome, '', 2400);
-  later(2600,()=>{ if(S.phase==='intro'){ S.phase='fight'; S.canThrow=true; S.marker=0; S.mdir=1; showTiming(true); } });
+  banner(`Rodada ${i+1}`, R.nome, i===ROUNDS.length-1?'A família toda reunida':'', 2400);
+  later(2600,()=>{ if(S.phase!=='intro') return; const nw=POWERS[i]; if(nw && !S.unlocked[nw.id]) recruit(nw); else beginFight(); });
+}
+function beginFight(){ if(S.phase!=='intro' && S.phase!=='recruit') return; S.phase='fight'; S.canThrow=true; S.marker=0; S.mdir=1; showTiming(true); }
+
+// Um novo membro da família entra correndo e se apresenta
+function recruit(p){
+  S.phase='recruit'; const H=helpers[p.id];
+  H.visible=true; H.userData.act={type:'enter', t:0, dur:1.3, from:H.userData.home.clone().add(v3(-5,0,1.5))};
+  H.position.copy(H.userData.act.from);
+  later(250,()=>sfx.power());
+  if(p.id==='pipe') later(900,()=>sfx.bark());
+  later(1300,()=>{
+    const hp=headPos(H,0.5); burstSprites('spark',hp,14,0.35,2.5); floatHearts(hp,4);
+    S.unlocked[p.id]=true; updatePowers();
+    if(S.met[p.id]){ popText(`${p.nome} voltou pro time!`,hp,'power'); later(600,beginFight); return; }
+    S.met[p.id]=true;
+    $('rIcon').textContent=p.icon; $('rTitle').textContent=p.chega; $('rWhat').textContent=p.fala;
+    $('rKey').innerHTML=coarse ? 'Toque no botão dele embaixo quando precisar. Uma vez por rodada.' : `Aperte <kbd>${p.key}</kbd> ou clique no cartão dele quando precisar. Uma vez por rodada.`;
+    $('recruit').classList.remove('hidden');
+  });
+}
+function closeRecruit(){
+  if(S.phase!=='recruit' || $('recruit').classList.contains('hidden')) return;
+  $('recruit').classList.add('hidden'); later(350,beginFight);
 }
 
 function roundCleared(){
@@ -713,24 +741,42 @@ function restartFromStart(){
   if(S.phase!=='failmenu') return;
   $('fail').classList.add('hidden');
   S.phase='starting'; S.gutoUsed=false; S.throws=0; flight=null; chinelo.visible=false;
+  S.unlocked={}; for(const k in helpers){ helpers[k].visible=false; helpers[k].userData.act=null; helpers[k].position.copy(helpers[k].userData.home); } updatePowers();
   guto.position.copy(gutoHome);
   clearLions(); banner('Recurso aceito','Tudo de novo, desde o primeiro leão','',2200);
   later(2400,()=>startRound(0));
 }
+// Ela perdeu... ou será? Cena do Gutão (uma vez por tentativa)
+const dramaEl=$('drama'), canvasEl=renderer.domElement;
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.45,1.25,10,28,1,true),new THREE.MeshBasicMaterial({color:0xfff0b0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, fog:false}));
+beam.visible=false; scene.add(beam);
 function startRevive(){
-  S.gutoUsed=true; S.phase='revive'; S.reviveT=0; S.reviveDone=false; S.canThrow=false; showTiming(false);
-  banner('O Guto veio ajudar','Corações de volta, só uma vez no jogo','',2800);
+  S.gutoUsed=true; S.phase='revive'; S.reviveT=0; S.reviveStep=0; S.canThrow=false; showTiming(false);
   lions.forEach(L=>{ if(L.state==='tell'){ L.state='idle'; L.ex.visible=false; L.g.scale.set(1,1,1); } });
+  hudEl.classList.add('fade'); bubble.visible=false; S.buffs.shield=false;
+  canvasEl.style.filter='grayscale(1) brightness(.55) contrast(.9)';
+  sfx.sad();
 }
 function updateRevive(dt){
-  S.reviveT+=dt; const t=S.reviveT;
-  const near=v3(mom.position.x+0.35,2.6,mom.position.z+0.45);
-  if(t<1.2) guto.position.lerpVectors(gutoHome,near,easeIO(t/1.2));
-  else if(t<2.5){ guto.position.copy(near); guto.position.y+=Math.sin(t*4)*0.08;
-    if(!S.reviveDone){ S.reviveDone=true; S.hearts=S.maxHearts; updateHearts(); sfx.angel(); flash('gold');
-      const c=mom.position.clone().add(v3(0,1.3,0)); burstSprites('spark',c,30,0.45,3); floatHearts(c,10); popText('Corações renovados!',headPos(mom,0.6),'good'); } }
-  else if(t<3.5) guto.position.lerpVectors(near,gutoHome,easeIO((t-2.5)/1.0));
-  else { guto.position.copy(gutoHome); S.phase='fight'; S.canThrow=!flight; showTiming(true); lions.forEach(L=>{ if(!L.dead && L.state==='idle') L.timer=Math.max(L.timer,1.5); }); }
+  S.reviveT+=dt; const t=S.reviveT, u=mom.userData;
+  const near=v3(mom.position.x+0.45,2.3,mom.position.z+0.55), sky=v3(near.x,9,near.z);
+  const step=(n,at,fn)=>{ if(S.reviveStep===n && t>=at){ S.reviveStep++; fn(); } };
+  // mãe cai de joelhos
+  u.down = t<4.6 ? Math.min(1,t/0.8) : Math.max(0,1-(t-6.3)/0.6);
+  step(0,1.5,()=>{ dramaEl.classList.add('show'); dramaEl.children[0].classList.add('on'); });
+  step(1,3.3,()=>{ dramaEl.children[1].classList.add('on'); tone(196,1.4,'sine',0.12); });
+  step(2,4.6,()=>{ dramaEl.classList.remove('show'); canvasEl.style.filter=''; sfx.hope();
+    guto.visible=true; S.gutoSeen=true; guto.position.copy(sky); beam.visible=true; beam.position.set(mom.position.x,5,mom.position.z); });
+  step(3,5.0,()=>{ dramaEl.children[0].classList.remove('on'); dramaEl.children[1].classList.remove('on'); });
+  if(beam.visible){ beam.material.opacity = t<6.3 ? Math.min(0.32,(t-4.6)*0.4) : Math.max(0,0.32-(t-6.3)*0.25); beam.rotation.y+=dt*0.5; if(t>7.8) beam.visible=false; }
+  if(t>=4.6 && t<6.3) guto.position.lerpVectors(sky,near,easeOut((t-4.6)/1.7));
+  step(4,6.3,()=>{ S.hearts=S.maxHearts; updateHearts(); sfx.angel(); flash('gold');
+    const c=mom.position.clone().add(v3(0,1.3,0)); burstSprites('spark',c,36,0.45,3); floatHearts(c,12); burstPetals(c,20);
+    banner('Gutão te curou!','Uma vez por tentativa','',3400); });
+  if(t>=6.3 && t<8.4){ guto.position.copy(near); guto.position.y+=Math.sin(t*4)*0.08; }
+  else if(t>=8.4 && t<9.6) guto.position.lerpVectors(near,gutoHome,easeIO((t-8.4)/1.2));
+  step(5,9.6,()=>{ guto.position.copy(gutoHome); u.down=0; hudEl.classList.remove('fade'); S.phase='fight'; S.canThrow=!flight; showTiming(true);
+    lions.forEach(L=>{ if(!L.dead && L.state==='idle') L.timer=Math.max(L.timer,2); }); });
 }
 
 function heal(n){
@@ -754,7 +800,8 @@ function mudHeal(){
 }
 function hop(h,dur){ h.userData.act={type:'hop',t:0,dur:dur||0.6}; }
 function usePower(id){
-  if(S.phase!=='fight'||S.used[id]) return;
+  if(S.phase!=='fight'||S.used[id]||!S.unlocked[id]) return;
+  S.tried[id]=true;
   if(id==='caio' && caio.userData.act && caio.userData.act.type==='mud') return;
   S.used[id]=true; updatePowers(); sfx.power();
   const H=helpers[id], hp=headPos(H,0.5);
@@ -768,6 +815,8 @@ function usePower(id){
 
 function startFinal(){
   S.phase='final'; camMode='final'; hudEl.classList.add('hidden'); showTiming(false); bubble.visible=false;
+  for(const k in helpers){ if(!helpers[k].visible){ helpers[k].visible=true; helpers[k].position.copy(helpers[k].userData.home); } }
+  if(!guto.visible){ guto.visible=true; guto.position.set(0.3,9,0.5); }
   const plan=[[mom,v3(0.3,0,0.6),0.12],[caio,v3(-0.75,0,0.35),0.4],[duff,v3(-0.6,0,1.95),0.2],[pipe,v3(-1.9,0,1.5),0.35],
               [zoom,v3(1.15,0,1.9),-0.2],[ozzy,v3(2.15,0,1.15),-0.45],[guto,v3(0.3,2.85,0.5),0]];
   moves=plan.map(([o,to,ry])=>({o, from:o.position.clone(), to, fr:o.rotation.y, tr:ry, t:0, dur:2.2}));
@@ -835,6 +884,7 @@ function updateLion(L,dt){
 function updateMom(dt){
   const u=mom.userData;
   u.head.rotation.z=Math.sin(time*1.3)*0.04; u.head.rotation.y=Math.sin(time*0.7)*0.08;
+  const dn=u.down||0; u.head.rotation.x=0.5*dn;
   if(u.throwT>=0){
     u.throwT+=dt; const t=u.throwT; let x;
     if(t<0.15) x=2.6*(t/0.15); else if(t<0.3) x=2.6-3.6*((t-0.15)/0.15); else if(t<0.55) x=-1+((t-0.3)/0.25); else { x=0; u.throwT=-1; }
@@ -844,7 +894,8 @@ function updateMom(dt){
   } else { u.armR.rotation.x=Math.sin(time*2)*0.06; }
   u.armL.rotation.x=Math.sin(time*2+1)*0.06;
   if(u.hurtT>0){ u.hurtT-=dt; mom.rotation.z=Math.sin(u.hurtT*40)*0.06; } else mom.rotation.z=0;
-  mom.scale.y=1+Math.sin(time*2.2)*0.008;
+  mom.scale.y=(1+Math.sin(time*2.2)*0.008)*(1-0.16*dn); mom.position.y=0;
+  if(dn>0){ u.armL.rotation.z=-0.3+0.25*dn; u.armR.rotation.z=0.3-0.25*dn; } else if(!(S.phase==='final'&&finalReady)){ u.armL.rotation.z=-0.3; u.armR.rotation.z=0.3; }
 }
 
 function updateHelpers(dt){
@@ -866,6 +917,8 @@ function updateHelpers(dt){
       if(a.t>=n*seg){ h.position.copy(u.home); h.rotation.y=0.6; u.act=null; popText('Desculpa, mãe!',headPos(caio,0.55),'power'); floatHearts(headPos(caio,0.2),4); }
       continue;
     }
+    if(a.type==='enter'){ const k2=Math.min(1,a.t/a.dur); h.position.lerpVectors(a.from,u.home,easeOut(k2)); h.position.y=Math.abs(Math.sin(a.t*11))*0.14*(1-k2);
+      h.rotation.y=k2<1?Math.atan2(u.home.x-a.from.x,u.home.z-a.from.z):(k==='caio'?0.6:h.rotation.y); if(k2>=1){ h.position.copy(u.home); h.rotation.y=u.homeRY; u.act=null; } continue; }
     if(a.type==='hop'){ const k2=Math.min(1,a.t/a.dur); h.position.y=Math.sin(k2*Math.PI)*0.45; if(k2>=1){ h.position.y=0; u.act=null; } }
     if(a.type==='hug' && !(S.phase==='fight'||S.phase==='revive'||S.phase==='intro'||S.phase==='cleared'||S.phase==='lost')) { u.act=null; continue; }
     if(a.type==='hug'){
@@ -887,7 +940,7 @@ function updateGuto(dt){
   const u=guto.userData;
   u.wings.forEach((w,i)=>{ const s=i?1:-1; w.rotation.y=s*(-0.35+Math.sin(time*5)*0.3); });
   u.halo.rotation.z+=dt;
-  if(S.phase!=='revive' && !moves.length) guto.position.y=gutoHome.y+Math.sin(time*1.5)*0.15;
+  if(guto.visible && S.phase!=='revive' && !moves.length) guto.position.y=gutoHome.y+Math.sin(time*1.5)*0.15;
 }
 
 function updateFinal(dt){
@@ -945,12 +998,13 @@ function update(dt){
 //  Entrada
 // ======================================================
 addEventListener('keydown',e=>{
-  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(S.phase==='title') start(); else if(S.phase==='failmenu') restartFromStart(); else throwChinelo(); }
+  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if(S.phase==='title') start(); else if(S.phase==='recruit') closeRecruit(); else if(S.phase==='failmenu') restartFromStart(); else throwChinelo(); }
   const n='12345'.indexOf(e.key); if(n>=0) usePower(POWERS[n].id);
 });
 renderer.domElement.addEventListener('pointerdown',()=>{ audio(); throwChinelo(); });
 timingEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); throwChinelo(); });
 $('startBtn').addEventListener('click',start);
+$('rOk').addEventListener('click',closeRecruit);
 $('again').addEventListener('click',()=>location.reload());
 $('retryBtn').addEventListener('click',restartFromStart);
 $('mute').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; if(master) master.gain.value=muted?0:0.5; });
@@ -969,7 +1023,7 @@ function onResize(){ camera.aspect=innerWidth/innerHeight; camera.fov=camera.asp
 addEventListener('resize',onResize); onResize();
 
 const clock=new THREE.Clock();
-window.__game={S, retryRound, restartFromStart, step:(dt)=>{ time+=dt; update(dt); renderer.render(scene,camera); }, start, usePower, throwChinelo, roundCleared, startFinal, set paused(v){ paused=v; }};
+window.__game={S, retryRound, restartFromStart, startRevive, step:(dt)=>{ time+=dt; update(dt); renderer.render(scene,camera); }, start, usePower, throwChinelo, roundCleared, startFinal, set paused(v){ paused=v; }};
 let paused=false;
 (function loop(){ requestAnimationFrame(loop); const dt=Math.min(clock.getDelta(),0.05); if(paused) return; time+=dt; update(dt); renderer.render(scene,camera); })();
 })();
